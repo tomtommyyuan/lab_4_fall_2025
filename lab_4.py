@@ -200,6 +200,9 @@ class InverseKinematics(Node):
             current_position = leg_forward_kinematics(theta)
             ################################################################################################
             # TODO: [already done] paste lab 3 inverse kinematics here
+            l1 = np.sum(np.abs(current_position - target_ee))
+            cost = np.sum((current_position - target_ee)**2)
+            return cost, l1
             ################################################################################################
             return None, None
 
@@ -207,18 +210,32 @@ class InverseKinematics(Node):
             grad = np.zeros(3)
             ################################################################################################
             # TODO: [already done] paste lab 3 inverse kinematics here
+            for i in range(len(theta)):
+                theta_plus = np.array(theta)
+                theta_minus = np.array(theta)
+                theta_plus[i] += epsilon
+                theta_minus[i] -= epsilon
+                cost_plus, _ = cost_function(theta_plus)
+                cost_minus, _ = cost_function(theta_minus)
+                grad[i] = (cost_plus - cost_minus) / (2 * epsilon)
             ################################################################################################
             return grad
 
         theta = np.array(initial_guess)
-        learning_rate = None # TODO:[already done] paste lab 3 inverse kinematics here
-        max_iterations = None # TODO: [already done] paste lab 3 inverse kinematics here
-        tolerance = None # TODO: [already done] paste lab 3 inverse kinematics here
+        learning_rate = 5 # TODO:[already done] paste lab 3 inverse kinematics here
+        max_iterations = 30 # TODO: [already done] paste lab 3 inverse kinematics here
+        tolerance = 0.001 # TODO: [already done] paste lab 3 inverse kinematics here
 
         cost_l = []
         for _ in range(max_iterations):
             ################################################################################################
             # TODO: [already done] paste lab 3 inverse kinematics here
+            grad = gradient(theta)
+            theta -= learning_rate * grad
+            cost, l1 = cost_function(theta)
+            cost_l.append(cost)
+            if l1 < tolerance:
+                break
             ################################################################################################
             continue
 
