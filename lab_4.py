@@ -89,8 +89,7 @@ class InverseKinematics(Node):
         
         ## trotting
         # TODO: Implement each leg’s trajectory in the trotting gait.
-        # rf_ee_offset = np.array([0.06, -0.09, 0])
-        rf_ee_offset = np.array([0,0,0])
+        rf_ee_offset = np.array([0.06, -0.09, 0])
         rf_ee_triangle_positions = np.array([
             touch_down_position,      # 0: Foot touches ground at front
             stand_position_1,         # 1: Stance phase - moving backward
@@ -100,8 +99,7 @@ class InverseKinematics(Node):
             mid_swing_position        # 5: Swing phase - foot in air moving forward
         ]) + rf_ee_offset
         
-        # lf_ee_offset = np.array([0.06, 0.09, 0])
-        lf_ee_offset = np.array([0,0,0])
+        lf_ee_offset = np.array([0.06, 0.09, 0])
         lf_ee_triangle_positions = np.array([
             stand_position_3,         # 0: Stance phase - 180° out of phase with RF
             liftoff_position,         # 1: Foot lifts off
@@ -111,9 +109,7 @@ class InverseKinematics(Node):
             stand_position_2          # 5: Stance phase
         ]) + lf_ee_offset
         
-        # rb_ee_offset = np.array([-0.11, -0.09, 0])
-        rb_ee_offset = np.array([0,0,0])
-
+        rb_ee_offset = np.array([-0.11, -0.09, 0])
         rb_ee_triangle_positions = np.array([
             stand_position_3,         # 0: Stance phase - same as LF (diagonal pair)
             liftoff_position,         # 1: Foot lifts off
@@ -123,9 +119,7 @@ class InverseKinematics(Node):
             stand_position_2          # 5: Stance phase
         ]) + rb_ee_offset
         
-        # lb_ee_offset = np.array([-0.11, 0.09, 0])
-        lb_ee_offset = np.array([0,0,0])
-
+        lb_ee_offset = np.array([-0.11, 0.09, 0])
         lb_ee_triangle_positions = np.array([
             touch_down_position,      # 0: Foot touches ground - same as RF (diagonal pair)
             stand_position_1,         # 1: Stance phase
@@ -161,9 +155,9 @@ class InverseKinematics(Node):
 
     def fl_leg_fk(self, theta):
         # Front Left leg - mirror of front right in y-axis
-        T_LF_0_1 = translation(0.07500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(theta[0])
+        T_LF_0_1 = translation(0.07500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(-theta[0])
         T_LF_1_2 = rotation_y(-1.57080) @ rotation_z(theta[1])
-        T_LF_2_3 = translation(0, -0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(theta[2])
+        T_LF_2_3 = translation(0, -0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(-theta[2])
         T_LF_3_ee = translation(0.06231, -0.06216, -0.01800)
         T_LF_0_ee = T_LF_0_1 @ T_LF_1_2 @ T_LF_2_3 @ T_LF_3_ee
         return T_LF_0_ee[:3, 3]
@@ -179,9 +173,9 @@ class InverseKinematics(Node):
 
     def bl_leg_fk(self, theta):
         # Back Left leg - mirror of back right in y-axis
-        T_LB_0_1 = translation(-0.09500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(theta[0])
+        T_LB_0_1 = translation(-0.09500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(-theta[0])
         T_LB_1_2 = rotation_y(-1.57080) @ rotation_z(theta[1])
-        T_LB_2_3 = translation(0, -0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(theta[2])
+        T_LB_2_3 = translation(0, -0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(-theta[2])
         T_LB_3_ee = translation(0.06231, -0.06216, -0.01800)
         T_LB_0_ee = T_LB_0_1 @ T_LB_1_2 @ T_LB_2_3 @ T_LB_3_ee
         return T_LB_0_ee[:3, 3]
@@ -254,8 +248,6 @@ class InverseKinematics(Node):
         
         # Ensure t wraps around smoothly (0 to 1, then loops back)
         t = t % 1.0
-        # phase_offsets = [0.0, 0.5, 0.5, 0.0]  # RF, LF, RB, LB
-        # t = (t + phase_offsets[leg_index]) % 1.0
         
         # Scale t to the range [0, num_waypoints]
         scaled_t = t * num_waypoints
