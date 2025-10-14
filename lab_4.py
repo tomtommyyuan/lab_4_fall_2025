@@ -89,7 +89,8 @@ class InverseKinematics(Node):
         
         ## trotting
         # TODO: Implement each leg’s trajectory in the trotting gait.
-        rf_ee_offset = np.array([0.06, -0.09, 0])
+        # rf_ee_offset = np.array([0.06, -0.09, 0])
+        rf_ee_offset = np.array([0,0,0])
         rf_ee_triangle_positions = np.array([
             touch_down_position,      # 0: Foot touches ground at front
             stand_position_1,         # 1: Stance phase - moving backward
@@ -99,7 +100,8 @@ class InverseKinematics(Node):
             mid_swing_position        # 5: Swing phase - foot in air moving forward
         ]) + rf_ee_offset
         
-        lf_ee_offset = np.array([0.06, 0.09, 0])
+        # lf_ee_offset = np.array([0.06, 0.09, 0])
+        lf_ee_offset = np.array([0,0,0])
         lf_ee_triangle_positions = np.array([
             stand_position_3,         # 0: Stance phase - 180° out of phase with RF
             liftoff_position,         # 1: Foot lifts off
@@ -109,7 +111,9 @@ class InverseKinematics(Node):
             stand_position_2          # 5: Stance phase
         ]) + lf_ee_offset
         
-        rb_ee_offset = np.array([-0.11, -0.09, 0])
+        # rb_ee_offset = np.array([-0.11, -0.09, 0])
+        rb_ee_offset = np.array([0,0,0])
+
         rb_ee_triangle_positions = np.array([
             stand_position_3,         # 0: Stance phase - same as LF (diagonal pair)
             liftoff_position,         # 1: Foot lifts off
@@ -119,7 +123,9 @@ class InverseKinematics(Node):
             stand_position_2          # 5: Stance phase
         ]) + rb_ee_offset
         
-        lb_ee_offset = np.array([-0.11, 0.09, 0])
+        # lb_ee_offset = np.array([-0.11, 0.09, 0])
+        lb_ee_offset = np.array([0,0,0])
+
         lb_ee_triangle_positions = np.array([
             touch_down_position,      # 0: Foot touches ground - same as RF (diagonal pair)
             stand_position_1,         # 1: Stance phase
@@ -247,9 +253,9 @@ class InverseKinematics(Node):
         num_waypoints = len(triangle_positions)
         
         # Ensure t wraps around smoothly (0 to 1, then loops back)
-        # t = t % 1.0
-        phase_offsets = [0.0, 0.5, 0.5, 0.0]  # RF, LF, RB, LB
-        t = (t + phase_offsets[leg_index]) % 1.0
+        t = t % 1.0
+        # phase_offsets = [0.0, 0.5, 0.5, 0.0]  # RF, LF, RB, LB
+        # t = (t + phase_offsets[leg_index]) % 1.0
         
         # Scale t to the range [0, num_waypoints]
         scaled_t = t * num_waypoints
