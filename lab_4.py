@@ -231,7 +231,7 @@ class InverseKinematics(Node):
             ################################################################################################
             # TODO: [already done] paste lab 3 inverse kinematics here
             grad = gradient(theta)
-            theta -= learning_rate * grad
+            theta = theta - (learning_rate * grad)
             cost, l1 = cost_function(theta)
             cost_l.append(cost)
             if l1 < tolerance:
