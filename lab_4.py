@@ -157,8 +157,8 @@ class InverseKinematics(Node):
         # Front Left leg - mirror of front right in y-axis
         T_LF_0_1 = translation(0.07500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(theta[0])
         T_LF_1_2 = rotation_y(-1.57080) @ rotation_z(theta[1])
-        T_LF_2_3 = translation(0, 0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(theta[2])
-        T_LF_3_ee = translation(0.06231, 0.06216, 0.01800)
+        T_LF_2_3 = translation(0, -0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(theta[2])
+        T_LF_3_ee = translation(0.06231, -0.06216, -0.01800)
         T_LF_0_ee = T_LF_0_1 @ T_LF_1_2 @ T_LF_2_3 @ T_LF_3_ee
         return T_LF_0_ee[:3, 3]
 
@@ -175,8 +175,8 @@ class InverseKinematics(Node):
         # Back Left leg - mirror of back right in y-axis
         T_LB_0_1 = translation(-0.09500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(theta[0])
         T_LB_1_2 = rotation_y(-1.57080) @ rotation_z(theta[1])
-        T_LB_2_3 = translation(0, 0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(theta[2])
-        T_LB_3_ee = translation(0.06231, 0.06216, 0.01800)
+        T_LB_2_3 = translation(0, -0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(theta[2])
+        T_LB_3_ee = translation(0.06231, -0.06216, -0.01800)
         T_LB_0_ee = T_LB_0_1 @ T_LB_1_2 @ T_LB_2_3 @ T_LB_3_ee
         return T_LB_0_ee[:3, 3]
 
