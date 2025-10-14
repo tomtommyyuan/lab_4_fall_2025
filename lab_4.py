@@ -247,7 +247,9 @@ class InverseKinematics(Node):
         num_waypoints = len(triangle_positions)
         
         # Ensure t wraps around smoothly (0 to 1, then loops back)
-        t = t % 1.0
+        # t = t % 1.0
+        phase_offsets = [0.0, 0.5, 0.5, 0.0]  # RF, LF, RB, LB
+        t = (t + phase_offsets[leg_index]) % 1.0
         
         # Scale t to the range [0, num_waypoints]
         scaled_t = t * num_waypoints
