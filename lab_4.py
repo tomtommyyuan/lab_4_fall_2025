@@ -51,54 +51,54 @@ class InverseKinematics(Node):
         self.target_joint_positions = None
         self.counter = 0
 
-        # Trotting gate positions, already implemented
-        touch_down_position = np.array([0.05, 0.0, -0.14])
-        stand_position_1 = np.array([0.025, 0.0, -0.14])
-        stand_position_2 = np.array([0.0, 0.0, -0.14])
-        stand_position_3 = np.array([-0.025, 0.0, -0.14])
-        liftoff_position = np.array([-0.05, 0.0, -0.14])
-        mid_swing_position = np.array([0.0, 0.0, -0.05])
+        # Trotting gate positions - Diamond path
+        touch_down_position = np.array([0.05, 0.0, -0.14])      # Front, on ground
+        mid_stance_position = np.array([0.0, 0.0, -0.14])       # Center, on ground
+        liftoff_position = np.array([-0.05, 0.0, -0.14])        # Back, on ground
+        early_swing_position = np.array([-0.025, 0.0, -0.095])  # Back-mid, rising
+        mid_swing_position = np.array([0.0, 0.0, -0.05])        # Center, high in air
+        late_swing_position = np.array([0.025, 0.0, -0.095])    # Front-mid, descending
         
         ## trotting
         # TODO: Implement each leg’s trajectory in the trotting gait.
         rf_ee_offset = np.array([0.06, -0.09, 0])
         rf_ee_triangle_positions = np.array([
-            touch_down_position,      # 0: Foot touches ground at front
-            stand_position_1,         # 1: Stance phase - moving backward
-            stand_position_2,         # 2: Stance phase - center
-            stand_position_3,         # 3: Stance phase - moving backward
-            liftoff_position,         # 4: Foot lifts off at back
-            mid_swing_position        # 5: Swing phase - foot in air moving forward
+            touch_down_position,      # 0: Diamond front corner (on ground)
+            mid_stance_position,      # 1: Diamond left corner (on ground)
+            liftoff_position,         # 2: Diamond back corner (on ground)
+            early_swing_position,     # 3: Diamond rising edge
+            mid_swing_position,       # 4: Diamond top corner (in air)
+            late_swing_position       # 5: Diamond descending edge
         ]) + rf_ee_offset
         
         lf_ee_offset = np.array([0.06, 0.09, 0])
         lf_ee_triangle_positions = np.array([
-            stand_position_3,         # 0: Stance phase - 180° out of phase with RF
-            liftoff_position,         # 1: Foot lifts off
-            mid_swing_position,       # 2: Swing phase - foot in air
-            touch_down_position,      # 3: Foot touches ground
-            stand_position_1,         # 4: Stance phase
-            stand_position_2          # 5: Stance phase
+            liftoff_position,         # 0: Diamond back corner - 180° out of phase
+            early_swing_position,     # 1: Diamond rising edge
+            mid_swing_position,       # 2: Diamond top corner (in air)
+            late_swing_position,      # 3: Diamond descending edge
+            touch_down_position,      # 4: Diamond front corner (on ground)
+            mid_stance_position       # 5: Diamond left corner (on ground)
         ]) + lf_ee_offset
         
         rb_ee_offset = np.array([-0.11, -0.09, 0])
         rb_ee_triangle_positions = np.array([
-            stand_position_3,         # 0: Stance phase - same as LF (diagonal pair)
-            liftoff_position,         # 1: Foot lifts off
-            mid_swing_position,       # 2: Swing phase - foot in air
-            touch_down_position,      # 3: Foot touches ground
-            stand_position_1,         # 4: Stance phase
-            stand_position_2          # 5: Stance phase
+            liftoff_position,         # 0: Diamond back corner - same as LF (diagonal pair)
+            early_swing_position,     # 1: Diamond rising edge
+            mid_swing_position,       # 2: Diamond top corner (in air)
+            late_swing_position,      # 3: Diamond descending edge
+            touch_down_position,      # 4: Diamond front corner (on ground)
+            mid_stance_position       # 5: Diamond left corner (on ground)
         ]) + rb_ee_offset
         
         lb_ee_offset = np.array([-0.11, 0.09, 0])
         lb_ee_triangle_positions = np.array([
-            touch_down_position,      # 0: Foot touches ground - same as RF (diagonal pair)
-            stand_position_1,         # 1: Stance phase
-            stand_position_2,         # 2: Stance phase
-            stand_position_3,         # 3: Stance phase
-            liftoff_position,         # 4: Foot lifts off
-            mid_swing_position        # 5: Swing phase - foot in air
+            touch_down_position,      # 0: Diamond front corner - same as RF (diagonal pair)
+            mid_stance_position,      # 1: Diamond left corner (on ground)
+            liftoff_position,         # 2: Diamond back corner (on ground)
+            early_swing_position,     # 3: Diamond rising edge
+            mid_swing_position,       # 4: Diamond top corner (in air)
+            late_swing_position       # 5: Diamond descending edge
         ]) + lb_ee_offset
 
 
