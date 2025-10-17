@@ -8,26 +8,54 @@ np.set_printoptions(precision=3, suppress=True)
 def rotation_x(angle):
     ################################################################################################
     # TODO: [already done] paste lab 2 forward kinematics here
+    return np.array(
+    [
+        [1, 0, 0, 0],
+        [0, np.cos(angle), -np.sin(angle), 0],
+        [0, np.sin(angle), np.cos(angle), 0],
+        [0, 0, 0, 1],
+    ])
     ################################################################################################
-    return
 
 def rotation_y(angle):
     ################################################################################################
     # TODO: [already done] paste lab 2 forward kinematics here
+    return np.array(
+    [
+        [np.cos(angle), 0, np.sin(angle), 0],
+        [0, 1, 0, 0],
+        [-np.sin(angle), 0, np.cos(angle), 0],
+        [0, 0, 0, 1],
+    ])
     ################################################################################################
-    return
 
 def rotation_z(angle):
     ################################################################################################
     # TODO: [already done] paste lab 2 forward kinematics here
+    return np.array(
+        [
+            [np.cos(angle), -np.sin(angle), 0, 0],
+            [np.sin(angle), np.cos(angle), 0, 0],
+            [0, 0, 1, 0],
+            [0, 0, 0, 1],
+        ]
+    )
     ################################################################################################
-    return
+    
 
 def translation(x, y, z):
     ################################################################################################
     # TODO: [already done] paste lab 2 forward kinematics here
+    return np.array(
+        [
+            [1, 0, 0, x],
+            [0, 1, 0, y],
+            [0, 0, 1, z],
+            [0, 0, 0, 1],
+        ]
+    )
     ################################################################################################
-    return
+
 
 class InverseKinematics(Node):
 
@@ -127,10 +155,10 @@ class InverseKinematics(Node):
 
     def fl_leg_fk(self, theta):
         # Front Left leg - mirror of front right in y-axis
-        T_LF_0_1 = translation(0.07500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(theta[0])
+        T_LF_0_1 = translation(0.07500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(-theta[0])
         T_LF_1_2 = rotation_y(-1.57080) @ rotation_z(theta[1])
-        T_LF_2_3 = translation(0, 0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(theta[2])
-        T_LF_3_ee = translation(0.06231, 0.06216, 0.01800)
+        T_LF_2_3 = translation(0, -0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(-theta[2])
+        T_LF_3_ee = translation(0.06231, -0.06216, -0.01800)
         T_LF_0_ee = T_LF_0_1 @ T_LF_1_2 @ T_LF_2_3 @ T_LF_3_ee
         return T_LF_0_ee[:3, 3]
 
@@ -145,10 +173,10 @@ class InverseKinematics(Node):
 
     def bl_leg_fk(self, theta):
         # Back Left leg - mirror of back right in y-axis
-        T_LB_0_1 = translation(-0.09500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(theta[0])
+        T_LB_0_1 = translation(-0.09500, 0.08350, 0) @ rotation_x(1.57080) @ rotation_z(-theta[0])
         T_LB_1_2 = rotation_y(-1.57080) @ rotation_z(theta[1])
-        T_LB_2_3 = translation(0, 0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(theta[2])
-        T_LB_3_ee = translation(0.06231, 0.06216, 0.01800)
+        T_LB_2_3 = translation(0, -0.04940, 0.06850) @ rotation_y(1.57080) @ rotation_z(-theta[2])
+        T_LB_3_ee = translation(0.06231, -0.06216, -0.01800)
         T_LB_0_ee = T_LB_0_1 @ T_LB_1_2 @ T_LB_2_3 @ T_LB_3_ee
         return T_LB_0_ee[:3, 3]
 
@@ -172,6 +200,9 @@ class InverseKinematics(Node):
             current_position = leg_forward_kinematics(theta)
             ################################################################################################
             # TODO: [already done] paste lab 3 inverse kinematics here
+            l1 = np.sum(np.abs(current_position - target_ee))
+            cost = np.sum((current_position - target_ee)**2)
+            return cost, l1
             ################################################################################################
             return None, None
 
@@ -179,18 +210,32 @@ class InverseKinematics(Node):
             grad = np.zeros(3)
             ################################################################################################
             # TODO: [already done] paste lab 3 inverse kinematics here
+            for i in range(len(theta)):
+                theta_plus = np.array(theta)
+                theta_minus = np.array(theta)
+                theta_plus[i] += epsilon
+                theta_minus[i] -= epsilon
+                cost_plus, _ = cost_function(theta_plus)
+                cost_minus, _ = cost_function(theta_minus)
+                grad[i] = (cost_plus - cost_minus) / (2 * epsilon)
             ################################################################################################
             return grad
 
         theta = np.array(initial_guess)
-        learning_rate = None # TODO:[already done] paste lab 3 inverse kinematics here
-        max_iterations = None # TODO: [already done] paste lab 3 inverse kinematics here
-        tolerance = None # TODO: [already done] paste lab 3 inverse kinematics here
+        learning_rate = 5 # TODO:[already done] paste lab 3 inverse kinematics here
+        max_iterations = 30 # TODO: [already done] paste lab 3 inverse kinematics here
+        tolerance = 0.001 # TODO: [already done] paste lab 3 inverse kinematics here
 
         cost_l = []
         for _ in range(max_iterations):
             ################################################################################################
             # TODO: [already done] paste lab 3 inverse kinematics here
+            grad = gradient(theta)
+            theta = theta - (learning_rate * grad)
+            cost, l1 = cost_function(theta)
+            cost_l.append(cost)
+            if l1 < tolerance:
+                break
             ################################################################################################
             continue
 
